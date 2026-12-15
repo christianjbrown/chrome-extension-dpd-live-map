@@ -15,8 +15,10 @@ DPD knows exactly where your parcel is. It then shows you a tiny picture of a ma
 
 ## How to use it 👀
 
-1. Open your DPD tracking link like you always do, and enter your postcode if it asks.
-2. That's it. Once the parcel is out for delivery, the tab switches to the live map by itself.
+1. Click the tracking link in DPD's email or text.
+2. That's it. The tab goes straight to the live map, already signed in.
+
+Got there another way, like typing the parcel number into DPD's site? Enter your postcode if it asks, and the tab switches over once the parcel is on a van.
 
 Need DPD's own page, to change the delivery or leave a note? Hit **Open DPD's page**, press Back, or click the toolbar button, which flips between the two. The tab won't drag you back to the map once you've left it.
 
@@ -46,7 +48,7 @@ To update, run `git pull`, `npm ci` and `npm run build`, then hit the reload arr
 ## Good to know 🤓
 
 - **No van until it's on a van.** Before that, and after it's delivered, you get DPD's own sentence about where the parcel is.
-- **You still sign in on DPD.** The extension never sees your postcode. It asks DPD the same questions DPD's page does, with the sign-in Chrome already has, and that lasts about a day.
+- **DPD does the signing in.** The link in the email does it for you, and the extension never sees your postcode. It asks DPD the same questions DPD's page does, with the sign-in Chrome already has, and that lasts about a day.
 - **The van moves when DPD says so.** If it sits still for a few minutes, that's as much as DPD knows too.
 - **DPD could change its page any time.** This isn't made by DPD or approved by them. If the van vanishes one day, that's probably why.
 
@@ -68,7 +70,8 @@ The clever bit, such as it is: DPD never sends the van's position as data. It se
 How it fits together, all in `src`:
 
 - **`config.ts`** holds every setting, and `parcel-pages.ts` turns addresses into parcels and back.
-- **`worker.ts`** is the service worker. `background/map-watcher.ts` switches a tab when DPD's page loads its map, which only happens when you're signed in and the parcel is on a van. `background/toolbar-button.ts` flips between the two pages.
+- **`worker.ts`** is the service worker. `background/email-link-watcher.ts` opens the live map when you follow DPD's link. `background/arrival-watcher.ts` catches tabs that got to DPD's page anyway. `background/toolbar-button.ts` flips between the two pages.
+- **`content/main.ts`** runs on the page DPD's link ends at, in case Chrome was still waking the extension up when you clicked.
 - **`live/main.ts`** builds the live map page.
   - **`dpd-api.ts`**, **`parcel-facts.ts`** and **`dpd-delivery.ts`** ask DPD and turn its answers into one delivery.
   - **`refresher.ts`** does that again and again, and tells the panel and the map.

@@ -30,15 +30,11 @@ export function drawMap(
   return map;
 }
 
-export class MapPin implements Pin {
-  private readonly marker: Marker;
-
+class MapPin implements Pin {
   constructor(
     private readonly map: LibreMap,
-    element: HTMLElement,
-  ) {
-    this.marker = new Marker({ element, anchor: "bottom" });
-  }
+    private readonly marker: Marker,
+  ) {}
 
   place(point: [number, number]): void {
     this.marker.setLngLat(point).addTo(this.map);
@@ -47,4 +43,9 @@ export class MapPin implements Pin {
   remove(): void {
     this.marker.remove();
   }
+}
+
+// A pin points at its place with its bottom tip.
+export function drawPin(map: LibreMap, element: HTMLElement): Pin {
+  return new MapPin(map, new Marker({ element, anchor: "bottom" }));
 }

@@ -1,42 +1,43 @@
-// Turns a delivery into the words on the page.
+// Turns a delivery into the words on the page. Each state a delivery can be in
+// has its own wording, and a new state is a new class and a line in the list.
 import type { Clock } from "./clock";
-import type { Delivery, NotOnAVan, OnItsWay } from "./delivery";
+import type { Delivery, NotOnAVan, OnItsWay, SignedOut } from "./delivery";
 
 interface Progress {
   done: number;
   total: number;
 }
 
+interface Fact {
+  name: string;
+  value: string;
+}
+
 export interface Words {
   // For the browser tab, so the time can be read without opening it.
   tab: string;
-  label: string | undefined;
+  label?: string | undefined;
   headline: string;
-  detail: string | undefined;
-  stops: string | undefined;
-  progress: Progress | undefined;
-  facts: { name: string; value: string }[];
+  detail?: string | undefined;
+  stops?: string | undefined;
+  progress?: Progress | undefined;
+  facts: Fact[];
   needsSignIn: boolean;
 }
 
-export interface Wording {
-  of(delivery: Delivery): Words;
+export interface Wording<State extends Delivery = Delivery> {
+  of(delivery: State): Words;
 }
 
-const MINUTES_PER_HOUR = 60;
-const TAB_NAME = "DPD live map";
-
-const SIGNED_OUT: Words = {
-  tab: `Sign in - ${TAB_NAME}`,
-  label: undefined,
-  headline: "Sign in to DPD first",
-  detail:
-    "DPD only shares the van once you have entered your postcode. This page fills itself in when you have.",
-  stops: undefined,
-  progress: undefined,
-  facts: [],
-  needsSignIn: true,
+type WordingByState = {
+  [Kind in Delivery["kind"]]: Wording<Extract<Delivery, { kind: Kind }>>;
 };
+
+const MINUTES_PER_HOUR = 60;
+// Finished stops do not include the one the driver is at now.
+const STOP_UNDER_WAY = 1;
+const TAB_NAME = "DPD live map";
+const TAB_SEPARATOR = " - ";
 
 function duration(minutes: number): string {
   const hours = Math.floor(minutes / MINUTES_PER_HOUR);
@@ -47,9 +48,8 @@ function duration(minutes: number): string {
     : `${String(hours)} hr ${String(rest)} min`;
 }
 
-// Finished stops do not include the one the driver is at now.
-function stopsBefore(progress: Progress): string {
-  const before = Math.max(0, progress.total - progress.done - 1);
+function stopsBefore({ done, total }: Progress): string {
+  const before = Math.max(0, total - done - STOP_UNDER_WAY);
   if (before === 0) return "You're next";
   return before === 1
     ? "1 stop before you"
@@ -63,53 +63,49 @@ function progressOf(delivery: OnItsWay): Progress | undefined {
     : { done: Math.min(done, total), total };
 }
 
-function factsOf(
-  named: Record<string, string | undefined>,
-): { name: string; value: string }[] {
+function factsOf(named: Record<string, string | undefined>): Fact[] {
   return Object.entries(named).flatMap(([name, value]) =>
     value === undefined ? [] : [{ name, value }],
   );
 }
 
-export class DeliveryWording implements Wording {
-  constructor(private readonly clock: Clock) {}
-
-  of(delivery: Delivery): Words {
-    switch (delivery.kind) {
-      case "signed-out":
-        return SIGNED_OUT;
-      case "not-on-a-van":
-        return this.notOnAVan(delivery);
-      case "on-its-way":
-        return this.onItsWay(delivery);
-    }
+export class SignedOutWording implements Wording<SignedOut> {
+  of(): Words {
+    return {
+      tab: ["Sign in", TAB_NAME].join(TAB_SEPARATOR),
+      headline: "Sign in to DPD first",
+      detail:
+        "Follow the link in DPD's email again, or enter your postcode on their page. This page fills itself in when you have.",
+      facts: [],
+      needsSignIn: true,
+    };
   }
+}
 
-  private notOnAVan(delivery: NotOnAVan): Words {
+export class NotOnAVanWording implements Wording<NotOnAVan> {
+  of(delivery: NotOnAVan): Words {
     return {
       tab: TAB_NAME,
-      label: undefined,
       headline: delivery.status ?? "Not on a van right now",
-      detail: undefined,
-      stops: undefined,
-      progress: undefined,
       facts: factsOf({ From: delivery.sender }),
       needsSignIn: false,
     };
   }
+}
 
-  private onItsWay(delivery: OnItsWay): Words {
-    const { minutesAway, slot, driver, sender, van } = delivery;
+export class OnItsWayWording implements Wording<OnItsWay> {
+  constructor(private readonly clock: Clock) {}
+
+  of(delivery: OnItsWay): Words {
+    const { slot, driver, sender, van } = delivery;
     const progress = progressOf(delivery);
     const stops = progress && stopsBefore(progress);
-    const arrival =
-      minutesAway === undefined ? undefined : this.clock.timeIn(minutesAway);
+    const arrival = this.arrivalOf(delivery.minutesAway);
     return {
-      tab: [arrival, stops, TAB_NAME].filter(Boolean).join(" - "),
-      label: arrival && "Arriving around",
-      headline: arrival ?? "On its way",
-      detail:
-        minutesAway === undefined ? undefined : `in ${duration(minutesAway)}`,
+      ...arrival,
+      tab: [arrival.label && arrival.headline, stops, TAB_NAME]
+        .filter(Boolean)
+        .join(TAB_SEPARATOR),
       stops,
       progress,
       facts: factsOf({
@@ -120,5 +116,26 @@ export class DeliveryWording implements Wording {
       }),
       needsSignIn: false,
     };
+  }
+
+  private arrivalOf(
+    minutesAway: number | undefined,
+  ): Pick<Words, "label" | "headline" | "detail"> {
+    if (minutesAway === undefined) return { headline: "On its way" };
+    return {
+      label: "Arriving around",
+      headline: this.clock.timeIn(minutesAway),
+      detail: `in ${duration(minutesAway)}`,
+    };
+  }
+}
+
+export class DeliveryWording implements Wording {
+  constructor(private readonly wordings: WordingByState) {}
+
+  of(delivery: Delivery): Words {
+    // The list has the right wording under every kind, which is more than the
+    // compiler can follow through a lookup.
+    return (this.wordings[delivery.kind] as Wording).of(delivery);
   }
 }

@@ -1,9 +1,12 @@
-// Looks at the delivery again and again, and tells every view what it found. The
+// Looks at the delivery again and again, and tells the page what it found. The
 // next look is booked once the last one is over, so a slow answer never piles up.
 import type { Delivery, DeliverySource } from "./delivery";
 
 export interface DeliveryView {
   show(delivery: Delivery): void;
+}
+
+export interface OutageView {
   // DPD could not be reached, so what is on the page is the last known.
   lostTouch(): void;
 }
@@ -20,21 +23,21 @@ export class Refresher {
   constructor(
     private readonly source: DeliverySource,
     private readonly views: DeliveryView[],
-    private readonly timers: Timers,
-    private readonly everyMs: number,
+    private readonly outages: OutageView[],
+    private readonly timing: { timers: Timers; everyMs: number },
   ) {}
 
   async look(): Promise<void> {
     if (this.looking) return;
     this.looking = true;
-    this.timers.clearTimeout(this.next);
+    this.timing.timers.clearTimeout(this.next);
     try {
       await this.tellViews();
     } finally {
       this.looking = false;
-      this.next = this.timers.setTimeout(() => {
+      this.next = this.timing.timers.setTimeout(() => {
         void this.look();
-      }, this.everyMs);
+      }, this.timing.everyMs);
     }
   }
 
@@ -43,7 +46,7 @@ export class Refresher {
     try {
       delivery = await this.source.current();
     } catch {
-      for (const view of this.views) view.lostTouch();
+      for (const view of this.outages) view.lostTouch();
       return;
     }
     for (const view of this.views) view.show(delivery);

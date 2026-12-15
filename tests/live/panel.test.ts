@@ -1,7 +1,6 @@
 import { Panel } from "../../src/live/panel";
-import { DeliveryWording } from "../../src/live/wording";
 import PAGE from "../../static/live/live.html?raw";
-import { ON_ITS_WAY } from "../fakes";
+import { ON_ITS_WAY, wordingWith } from "../fakes";
 
 function panel(html = PAGE) {
   const page = new DOMParser().parseFromString(html, "text/html");
@@ -11,7 +10,7 @@ function panel(html = PAGE) {
   return {
     page,
     part: (id: string) => page.getElementById(id)!,
-    panel: new Panel(page, new DeliveryWording(clock), clock),
+    panel: new Panel(page, wordingWith(clock), clock),
   };
 }
 

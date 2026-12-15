@@ -42,6 +42,19 @@ export default tseslint.config(
       "sonarjs/cognitive-complexity": ["error", 10],
     },
   },
+  // A number or a repeated string in the code has to have a name. Settings are
+  // named where they are defined.
+  {
+    files: ["src/**/*.ts"],
+    ignores: ["src/config.ts"],
+    rules: {
+      "@typescript-eslint/no-magic-numbers": [
+        "error",
+        { ignore: [0, 1], ignoreReadonlyClassProperties: true },
+      ],
+      "sonarjs/no-duplicate-string": ["error", { threshold: 2 }],
+    },
+  },
   {
     files: ["tests/**/*.ts"],
     rules: {

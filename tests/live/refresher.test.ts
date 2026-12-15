@@ -7,7 +7,10 @@ function refreshing() {
   return {
     source,
     view,
-    refresher: new Refresher(source, [view], window, 1000),
+    refresher: new Refresher(source, [view], [view], {
+      timers: window,
+      everyMs: 1000,
+    }),
   };
 }
 

@@ -1,6 +1,7 @@
 // What the toolbar button does: on a DPD parcel it opens the live map in that
 // tab, on the live map it goes back to DPD, and anywhere else it opens DPD.
 import type { ParcelPages } from "../parcel-pages";
+import type { TabOpener, TabSwitcher } from "./tabs";
 
 export interface ClickedTab {
   id?: number | undefined;
@@ -13,14 +14,9 @@ export interface OwnPages {
   addressIn(tabId: number): Promise<string | undefined>;
 }
 
-export interface ButtonTabs {
-  update(tabId: number, change: { url: string }): Promise<unknown>;
-  create(tab: { url: string }): Promise<unknown>;
-}
-
 export class ToolbarButton {
   constructor(
-    private readonly tabs: ButtonTabs,
+    private readonly tabs: TabOpener & TabSwitcher,
     private readonly ownPages: OwnPages,
     private readonly pages: { dpd: ParcelPages; live: ParcelPages },
     private readonly dpdHome: string,
