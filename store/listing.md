@@ -10,7 +10,7 @@ The repository has to be public before submitting, because the privacy policy an
 
 ## Store listing
 
-- **Name:** Live Map for DPD (read from the manifest)
+- **Name:** Christian's Live Map for DPD (read from the manifest)
 - **Summary:** Swaps DPD's UK parcel tracking page for a live map you can zoom: where the van is, how many stops are left and when it arrives. (read from the manifest)
 - **Category:** Lifestyle > Shopping
 - **Language:** English (United Kingdom)

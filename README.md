@@ -48,7 +48,7 @@ You need [Node.js](https://nodejs.org) 22 or newer, and Chrome 126 or newer.
 3. Flip on **Developer mode** (top right).
 4. Click **Load unpacked** and pick the `dist` folder.
 
-To update, run `git pull`, `npm ci` and `npm run build`, then hit the reload arrow on its card.
+To update, run `git pull`, `npm ci` and `npm run build`, then hit the reload arrow on the **Christian's Live Map for DPD** card.
 
 ## Good to know 🤓
 

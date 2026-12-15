@@ -1,6 +1,6 @@
 # Privacy
 
-Live Map for DPD has no accounts, no analytics, no ads and no server of its own. Its author never receives anything about you or your parcels. To draw the map it does have to ask a few other services for things, and this page lists every one of them.
+Christian's Live Map for DPD has no accounts, no analytics, no ads and no server of its own. Its author never receives anything about you or your parcels. To draw the map it does have to ask a few other services for things, and this page lists every one of them.
 
 ## What it reads
 
