@@ -5,4 +5,6 @@ export const DPD_PATHS = {
   parcel: "/parcels/",
   round: "/routes/",
   mapImage: "/map/route",
+  // Under a parcel: the pictures the driver took when leaving it.
+  photos: "/images/",
 } as const;

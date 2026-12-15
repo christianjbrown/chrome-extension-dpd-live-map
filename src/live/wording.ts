@@ -13,6 +13,12 @@ interface Fact {
   value: string;
 }
 
+export interface Picture {
+  address: string;
+  // For anyone who cannot see it.
+  description: string;
+}
+
 export interface Words {
   // For the browser tab, so the time can be read without opening it.
   tab: string;
@@ -24,6 +30,8 @@ export interface Words {
   facts: Fact[];
   // Where the sender's logo is.
   logo?: string | undefined;
+  // What the driver photographed when leaving the parcel.
+  photos?: Picture[] | undefined;
   needsSignIn: boolean;
 }
 
@@ -40,6 +48,7 @@ const MINUTES_PER_HOUR = 60;
 const STOP_UNDER_WAY = 1;
 const TAB_NAME = "DPD live map";
 const TAB_SEPARATOR = " - ";
+const PHOTO = "Photo of the delivery";
 
 function duration(minutes: number): string {
   const hours = Math.floor(minutes / MINUTES_PER_HOUR);
@@ -91,6 +100,10 @@ export class NotOnAVanWording implements Wording<NotOnAVan> {
       headline: delivery.status ?? "Not on a van right now",
       facts: factsOf({ From: delivery.sender }),
       logo: delivery.senderLogo,
+      photos: delivery.photos.map(({ address, caption }) => ({
+        address,
+        description: caption === undefined ? PHOTO : `${PHOTO}: ${caption}`,
+      })),
       needsSignIn: false,
     };
   }

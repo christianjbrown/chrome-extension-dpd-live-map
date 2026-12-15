@@ -2,7 +2,7 @@
 import type { Clock } from "./clock";
 import type { Delivery } from "./delivery";
 import type { DeliveryView, OutageView } from "./refresher";
-import type { Wording, Words } from "./wording";
+import type { Picture, Wording, Words } from "./wording";
 
 // The ids of the parts in static/live/live.html.
 const PART = {
@@ -13,14 +13,18 @@ const PART = {
   progress: "progress",
   facts: "facts",
   logo: "sender-logo",
+  photos: "photos",
   signIn: "sign-in",
   updated: "updated",
 } as const;
 
 type PartId = (typeof PART)[keyof typeof PART];
 
+const NEW_TAB = "_blank";
+
 export class Panel implements DeliveryView, OutageView {
   private lastSeen: string | undefined;
+  private photosShown = "";
 
   constructor(
     private readonly page: Document,
@@ -38,6 +42,7 @@ export class Panel implements DeliveryView, OutageView {
     this.drawProgress(words);
     this.listFacts(words);
     this.drawLogo(words.logo);
+    this.drawPhotos(words.photos ?? []);
     this.part(PART.signIn).hidden = !words.needsSignIn;
     this.lastSeen = this.clock.timeIn(0);
     this.write(PART.updated, `Updated at ${this.lastSeen}`);
@@ -84,6 +89,35 @@ export class Panel implements DeliveryView, OutageView {
       logo.hidden = false;
     };
     logo.src = address;
+  }
+
+  // Drawn again only when the photos change, so they never flicker.
+  private drawPhotos(photos: Picture[]): void {
+    const wanted = JSON.stringify(photos);
+    if (wanted === this.photosShown) return;
+    this.photosShown = wanted;
+    const list = this.part(PART.photos);
+    list.hidden = photos.length === 0;
+    list.replaceChildren(...photos.map((photo) => this.photo(photo)));
+  }
+
+  // A photo opens full size in its own tab, and takes no room until it has
+  // loaded in case it never does.
+  private photo({ address, description }: Picture): HTMLElement {
+    const picture = this.page.createElement("img");
+    picture.alt = description;
+    const link = this.page.createElement("a");
+    link.href = address;
+    link.target = NEW_TAB;
+    link.append(picture);
+    const item = this.page.createElement("li");
+    item.hidden = true;
+    item.append(link);
+    picture.onload = () => {
+      item.hidden = false;
+    };
+    picture.src = address;
+    return item;
   }
 
   private element(tag: "dt" | "dd", text: string): HTMLElement {

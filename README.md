@@ -52,7 +52,7 @@ To update, run `git pull`, `npm ci` and `npm run build`, then hit the reload arr
 
 ## Good to know 🤓
 
-- **No van until it's on a van.** Before that, and after it's delivered, you get DPD's own sentence about where the parcel is.
+- **No van until it's on a van.** Before that, and after it's delivered, you get DPD's own sentence about where the parcel is. Once it's delivered you also get the driver's photo of where they left it. 📸
 - **DPD does the signing in.** The link in the email does it for you, and the extension never sees your postcode. It asks DPD the same questions DPD's page does, with the sign-in Chrome already has, and that lasts about a day.
 - **The van moves when DPD says so.** If it sits still for a few minutes, that's as much as DPD knows too.
 - **The trail starts when you do.** DPD only says where the van is now, so the line is made of what the page has seen. Close it for a few minutes and there's a gap, because making up the missing bit would be fibbing. It's gone when you close Chrome.

@@ -23,6 +23,12 @@ export interface OnItsWay {
   van: Place | undefined;
 }
 
+// A picture the driver took of where the parcel was left.
+interface Photo {
+  address: string;
+  caption: string | undefined;
+}
+
 // Not on a van: still in a depot, or already delivered. DPD's own sentence says
 // which.
 export interface NotOnAVan {
@@ -31,6 +37,7 @@ export interface NotOnAVan {
   senderLogo: string | undefined;
   status: string | undefined;
   home: Place | undefined;
+  photos: readonly Photo[];
 }
 
 export interface SignedOut {

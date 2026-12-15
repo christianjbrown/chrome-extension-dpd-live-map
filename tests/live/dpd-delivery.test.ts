@@ -7,6 +7,7 @@ import {
   MAP_IMAGE,
   ON_ITS_WAY,
   PARCEL,
+  PHOTO,
   parcelAnswer,
 } from "../fakes";
 
@@ -17,6 +18,7 @@ function delivery(answer: unknown) {
       data: { driverDisplayName: "Sam Example", completedDeliveryStops: 4 },
     }),
     mapImageAddress: vi.fn().mockResolvedValue(MAP_IMAGE),
+    photoAddress: vi.fn().mockReturnValue(PHOTO.address),
   };
   return {
     api,
@@ -81,8 +83,31 @@ describe("DpdDelivery", () => {
       senderLogo: LOGO,
       status: "Your parcel is out for delivery",
       home: HOME,
+      photos: [],
     });
     expect(api.mapImageAddress).not.toHaveBeenCalled();
+  });
+
+  it("passes on the photos of a delivered parcel", async () => {
+    const { api, source } = delivery(
+      parcelAnswer({
+        outForDeliveryDetails: { mapAvailable: false },
+        image: [
+          { key: "1*2", type: "S5", caption: PHOTO.caption },
+          { key: "3*4", type: "S5" },
+          { key: "5*6" },
+          { type: "S5" },
+        ],
+      }),
+    );
+
+    expect(await source.current()).toMatchObject({
+      photos: [PHOTO, { address: PHOTO.address, caption: undefined }],
+    });
+    expect(api.photoAddress.mock.calls).toEqual([
+      [PARCEL, { key: "1*2", type: "S5", caption: PHOTO.caption }],
+      [PARCEL, { key: "3*4", type: "S5", caption: undefined }],
+    ]);
   });
 
   it.each([undefined, null])(

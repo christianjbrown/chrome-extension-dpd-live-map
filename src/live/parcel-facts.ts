@@ -2,6 +2,13 @@
 import type { Place, Slot } from "./delivery";
 import { numberAt, textAt, valueAt } from "./json";
 
+// What DPD says about a picture, which is enough to ask for it.
+interface PhotoFacts {
+  key: string;
+  type: string;
+  caption: string | undefined;
+}
+
 export interface ParcelFacts {
   // Without a sign-in DPD still answers, but leaves the delivery details out.
   signedIn: boolean;
@@ -14,6 +21,7 @@ export interface ParcelFacts {
   slot: Slot | undefined;
   stopNumber: number | undefined;
   minutesAway: number | undefined;
+  photos: PhotoFacts[];
 }
 
 // DPD writes a moment as 2030-01-31 14:05:00, in UK time.
@@ -44,6 +52,18 @@ function logoOf(parcel: unknown): string | undefined {
   return address?.startsWith(SECURE) ? address : undefined;
 }
 
+// A picture DPD gives no key or type for cannot be asked for.
+function photosOf(parcel: unknown): PhotoFacts[] {
+  const pictures = valueAt(parcel, "image");
+  if (!Array.isArray(pictures)) return [];
+  return pictures.flatMap((picture: unknown) => {
+    const key = textAt(picture, "key");
+    const type = textAt(picture, "type");
+    if (key === undefined || type === undefined) return [];
+    return [{ key, type, caption: textAt(picture, "caption") }];
+  });
+}
+
 export function parcelFacts(answer: unknown): ParcelFacts {
   const parcel = valueAt(answer, "data");
   const details = valueAt(parcel, "deliveryDetails");
@@ -59,5 +79,6 @@ export function parcelFacts(answer: unknown): ParcelFacts {
     slot: slotOf(stop),
     stopNumber: numberAt(stop, "stopNumber"),
     minutesAway: numberAt(stop, "estimatedMinsToStop"),
+    photos: photosOf(parcel),
   };
 }

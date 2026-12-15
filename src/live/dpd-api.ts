@@ -7,12 +7,15 @@ export interface TrackingApi {
   route(route: string): Promise<unknown>;
   // Where DPD's map image lives, or undefined when there is no map to show.
   mapImageAddress(parcel: string): Promise<string | undefined>;
+  // Where a picture of the parcel lives. Only someone signed in can load it.
+  photoAddress(parcel: string, photo: { key: string; type: string }): string;
 }
 
 export type Fetch = (url: string, options: RequestInit) => Promise<Response>;
 
 // DPD decorates the van for some occasions, which nobody will see here.
 const PLAIN_VAN = "none";
+const PHOTO_TYPE = "imageType";
 const WITH_SIGN_IN: RequestInit = { credentials: "include", cache: "no-store" };
 
 export class DpdApi implements TrackingApi {
@@ -43,6 +46,12 @@ export class DpdApi implements TrackingApi {
     );
     await answer.body?.cancel();
     return answer.ok ? answer.url : undefined;
+  }
+
+  photoAddress(parcel: string, photo: { key: string; type: string }): string {
+    const question = new URLSearchParams({ [PHOTO_TYPE]: photo.type });
+    const picture = `${DPD_PATHS.photos}${encodeURIComponent(photo.key)}`;
+    return `${this.api}${DPD_PATHS.parcel}${parcel}${picture}?${question.toString()}`;
   }
 
   private async json(path: string): Promise<unknown> {

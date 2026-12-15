@@ -19,6 +19,10 @@ export const MAP_IMAGE =
   "/auto/600x400?access_token=made-up";
 
 export const LOGO = "https://logos.example/example-books.png";
+export const PHOTO = {
+  address: "https://api.example/photo.jpg",
+  caption: "Front door",
+};
 
 export const ON_ITS_WAY: OnItsWay = {
   kind: "on-its-way",
