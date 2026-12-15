@@ -17,6 +17,13 @@
     "service_worker": "background.js",
     "type": "module"
   },
+  "content_scripts": [
+    {
+      "matches": ["https://track.dpd.co.uk/parcels/*/next"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
   "permissions": ["storage", "webRequest"],
   "host_permissions": [
     "https://track.dpd.co.uk/*",

@@ -39,11 +39,6 @@ export class DeliveryMap implements DeliveryView {
     this.keepInSight();
   }
 
-  // The pins stay where they were last seen, and the panel says so.
-  lostTouch(): void {
-    // Nothing on the map changes.
-  }
-
   // You dragged or zoomed the map, so it stops moving by itself.
   stopFollowing(): void {
     this.following = false;

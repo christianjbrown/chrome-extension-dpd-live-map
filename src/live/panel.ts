@@ -1,10 +1,24 @@
 // The words beside the map.
 import type { Clock } from "./clock";
 import type { Delivery } from "./delivery";
-import type { DeliveryView } from "./refresher";
+import type { DeliveryView, OutageView } from "./refresher";
 import type { Wording, Words } from "./wording";
 
-export class Panel implements DeliveryView {
+// The ids of the parts in static/live/live.html.
+const PART = {
+  label: "label",
+  headline: "headline",
+  detail: "detail",
+  stops: "stops",
+  progress: "progress",
+  facts: "facts",
+  signIn: "sign-in",
+  updated: "updated",
+} as const;
+
+type PartId = (typeof PART)[keyof typeof PART];
+
+export class Panel implements DeliveryView, OutageView {
   private lastSeen: string | undefined;
 
   constructor(
@@ -16,20 +30,20 @@ export class Panel implements DeliveryView {
   show(delivery: Delivery): void {
     const words = this.wording.of(delivery);
     this.page.title = words.tab;
-    this.write("label", words.label);
-    this.write("headline", words.headline);
-    this.write("detail", words.detail);
-    this.write("stops", words.stops);
+    this.write(PART.label, words.label);
+    this.write(PART.headline, words.headline);
+    this.write(PART.detail, words.detail);
+    this.write(PART.stops, words.stops);
     this.drawProgress(words);
     this.listFacts(words);
-    this.part("sign-in").hidden = !words.needsSignIn;
+    this.part(PART.signIn).hidden = !words.needsSignIn;
     this.lastSeen = this.clock.timeIn(0);
-    this.write("updated", `Updated at ${this.lastSeen}`);
+    this.write(PART.updated, `Updated at ${this.lastSeen}`);
   }
 
   lostTouch(): void {
     this.write(
-      "updated",
+      PART.updated,
       this.lastSeen === undefined
         ? "Can't reach DPD. Trying again shortly."
         : `Can't reach DPD. This is from ${this.lastSeen}.`,
@@ -37,7 +51,7 @@ export class Panel implements DeliveryView {
   }
 
   private drawProgress(words: Words): void {
-    const bar = this.part("progress") as HTMLProgressElement;
+    const bar = this.part(PART.progress) as HTMLProgressElement;
     bar.hidden = words.progress === undefined;
     if (words.progress === undefined) return;
     bar.max = words.progress.total;
@@ -45,7 +59,7 @@ export class Panel implements DeliveryView {
   }
 
   private listFacts(words: Words): void {
-    this.part("facts").replaceChildren(
+    this.part(PART.facts).replaceChildren(
       ...words.facts.flatMap(({ name, value }) => [
         this.element("dt", name),
         this.element("dd", value),
@@ -59,13 +73,13 @@ export class Panel implements DeliveryView {
     return element;
   }
 
-  private write(id: string, text: string | undefined): void {
+  private write(id: PartId, text: string | undefined): void {
     const part = this.part(id);
     part.hidden = text === undefined;
     part.textContent = text ?? "";
   }
 
-  private part(id: string): HTMLElement {
+  private part(id: PartId): HTMLElement {
     const part = this.page.getElementById(id);
     if (part === null) throw new Error(`The page has no #${id}`);
     return part;

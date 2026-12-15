@@ -12,5 +12,6 @@ export function vanIn(imageAddress: string | undefined): Place | undefined {
     decodeURIComponent(new URL(imageAddress).pathname),
   );
   if (marker === null) return undefined;
-  return { longitude: Number(marker[1]), latitude: Number(marker[2]) };
+  const [, longitude, latitude] = marker;
+  return { longitude: Number(longitude), latitude: Number(latitude) };
 }

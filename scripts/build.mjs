@@ -1,4 +1,4 @@
-// Bundles the live map page and the service worker, and copies the static files
+// Bundles the live map page, the script on DPD's page and the service worker, and copies the static files
 // into dist/, which is the folder Chrome loads with "Load unpacked".
 import { build } from "esbuild";
 import { cp, mkdir, rm } from "node:fs/promises";
@@ -9,7 +9,11 @@ const mapLibrary = "node_modules/maplibre-gl/dist";
 await rm(outdir, { recursive: true, force: true });
 await mkdir(outdir, { recursive: true });
 await build({
-  entryPoints: { live: "src/live/main.ts", background: "src/worker.ts" },
+  entryPoints: {
+    live: "src/live/main.ts",
+    content: "src/content/main.ts",
+    background: "src/worker.ts",
+  },
   outdir,
   bundle: true,
   format: "esm",

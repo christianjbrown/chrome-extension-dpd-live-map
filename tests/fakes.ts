@@ -1,6 +1,13 @@
 // Made-up deliveries and browser parts shared by the tests.
 import type { Mock } from "vitest";
+import type { Clock } from "../src/live/clock";
 import type { OnItsWay } from "../src/live/delivery";
+import {
+  DeliveryWording,
+  NotOnAVanWording,
+  OnItsWayWording,
+  SignedOutWording,
+} from "../src/live/wording";
 
 export const PARCEL = "15500000000001*20001";
 export const HOME = { longitude: 0.0015, latitude: 51.4869 };
@@ -61,4 +68,12 @@ export function fakeEvent(): {
       for (const listener of listeners) listener(...args);
     },
   };
+}
+
+export function wordingWith(clock: Clock): DeliveryWording {
+  return new DeliveryWording({
+    "signed-out": new SignedOutWording(),
+    "not-on-a-van": new NotOnAVanWording(),
+    "on-its-way": new OnItsWayWording(clock),
+  });
 }

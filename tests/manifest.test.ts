@@ -14,6 +14,16 @@ describe("manifest", () => {
     expect(manifestJson.permissions).toEqual(["storage", "webRequest"]);
   });
 
+  it("runs a script only where the link in the email ends", () => {
+    expect(manifestJson.content_scripts).toEqual([
+      {
+        matches: [`${CONFIG.trackingSite}/parcels/*/next`],
+        js: ["content.js"],
+        run_at: "document_start",
+      },
+    ]);
+  });
+
   // The Chrome Web Store refuses a longer one.
   it("has a description short enough for the Web Store summary", () => {
     expect(manifestJson.description.length).toBeLessThanOrEqual(132);

@@ -65,13 +65,4 @@ describe("DeliveryMap", () => {
     expect(home.remove).toHaveBeenCalled();
     expect(canvas.fitBounds).not.toHaveBeenCalled();
   });
-
-  it("leaves the pins where they were when DPD cannot be reached", () => {
-    const { van, map } = drawn();
-    map.show(ON_ITS_WAY);
-
-    map.lostTouch();
-
-    expect(van.remove).not.toHaveBeenCalled();
-  });
 });

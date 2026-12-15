@@ -1,20 +1,25 @@
 // Puts one parcel's delivery together from DPD's answers about the parcel, the
 // round it is on, and the map.
-import type { Delivery, DeliverySource, OnItsWay } from "./delivery";
+import type { Delivery, DeliverySource, OnItsWay, Place } from "./delivery";
 import type { TrackingApi } from "./dpd-api";
 import { numberAt, textAt } from "./json";
-import { parcelFacts } from "./parcel-facts";
 import type { ParcelFacts } from "./parcel-facts";
-import { vanIn } from "./van-position";
+
+// How to read DPD's answers.
+export interface Readers {
+  facts(answer: unknown): ParcelFacts;
+  van(imageAddress: string | undefined): Place | undefined;
+}
 
 export class DpdDelivery implements DeliverySource {
   constructor(
     private readonly api: TrackingApi,
     private readonly parcel: string,
+    private readonly read: Readers,
   ) {}
 
   async current(): Promise<Delivery> {
-    const facts = parcelFacts(await this.api.parcel(this.parcel));
+    const facts = this.read.facts(await this.api.parcel(this.parcel));
     if (!facts.signedIn) return { kind: "signed-out" };
     if (facts.onAVan) return this.onItsWay(facts);
     const { sender, status, home } = facts;
@@ -36,7 +41,7 @@ export class DpdDelivery implements DeliverySource {
       stopNumber,
       stopsDone: numberAt(round, "data", "completedDeliveryStops"),
       home,
-      van: vanIn(image),
+      van: this.read.van(image),
     };
   }
 }

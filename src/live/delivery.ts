@@ -31,7 +31,7 @@ export interface NotOnAVan {
   home: Place | undefined;
 }
 
-interface SignedOut {
+export interface SignedOut {
   kind: "signed-out";
 }
 

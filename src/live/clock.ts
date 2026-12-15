@@ -4,24 +4,27 @@ export interface Clock {
   timeIn(minutes: number): string;
 }
 
+export interface TimeFormat {
+  format(moment: number): string;
+}
+
 const MS_PER_MINUTE = 60_000;
 
-export class UkClock implements Clock {
-  private readonly format: Intl.DateTimeFormat;
+export function clockFormat(locale: string, timeZone: string): TimeFormat {
+  return new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone,
+  });
+}
 
+export class FormattedClock implements Clock {
   constructor(
     private readonly now: () => number,
-    locale: string,
-    timeZone: string,
-  ) {
-    this.format = new Intl.DateTimeFormat(locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone,
-    });
-  }
+    private readonly times: TimeFormat,
+  ) {}
 
   timeIn(minutes: number): string {
-    return this.format.format(this.now() + minutes * MS_PER_MINUTE);
+    return this.times.format(this.now() + minutes * MS_PER_MINUTE);
   }
 }

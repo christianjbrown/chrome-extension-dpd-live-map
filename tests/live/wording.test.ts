@@ -1,8 +1,7 @@
 import type { OnItsWay } from "../../src/live/delivery";
-import { DeliveryWording } from "../../src/live/wording";
-import { HOME, ON_ITS_WAY } from "../fakes";
+import { HOME, ON_ITS_WAY, wordingWith } from "../fakes";
 
-const wording = new DeliveryWording({ timeIn: () => "14:31" });
+const wording = wordingWith({ timeIn: () => "14:31" });
 const words = (change: Partial<OnItsWay> = {}) =>
   wording.of({ ...ON_ITS_WAY, ...change });
 

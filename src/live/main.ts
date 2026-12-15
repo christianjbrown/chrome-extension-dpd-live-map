@@ -1,37 +1,54 @@
 // The live map page: builds every part and starts looking at the delivery.
 import { CONFIG } from "../config";
 import { DpdPages, LivePages } from "../parcel-pages";
-import { UkClock } from "./clock";
+import { clockFormat, FormattedClock } from "./clock";
+import type { Clock } from "./clock";
+import type { DeliverySource } from "./delivery";
 import { DeliveryMap } from "./delivery-map";
 import { DpdApi } from "./dpd-api";
 import { DpdDelivery } from "./dpd-delivery";
-import { drawMap, MapPin } from "./map-library";
+import { drawMap, drawPin } from "./map-library";
 import { Panel } from "./panel";
+import { parcelFacts } from "./parcel-facts";
 import { Refresher } from "./refresher";
-import { DeliveryWording } from "./wording";
+import { vanIn } from "./van-position";
+import {
+  DeliveryWording,
+  NotOnAVanWording,
+  OnItsWayWording,
+  SignedOutWording,
+} from "./wording";
 
-const VISIBLE = "visible";
-const MAP_ELEMENT = "map";
+// Names shared with static/live/live.html and live.css.
+const MAP_ID = "map";
+const FOLLOW_BUTTON = "#follow";
+const DPD_LINKS = "a.dpd";
+const PIN_CLASS = "pin";
+const HOME_PIN = { file: "home.svg", name: "Home" };
+const VAN_PIN = { file: "van.svg", name: "DPD van" };
 
-function pinPicture(file: string, name: string): HTMLImageElement {
+const DARK_SCREEN = "(prefers-color-scheme: dark)";
+const VISIBLE: DocumentVisibilityState = "visible";
+
+function pinPicture(pin: { file: string; name: string }): HTMLImageElement {
   const picture = document.createElement("img");
-  picture.src = file;
-  picture.alt = name;
-  picture.className = "pin";
+  picture.src = pin.file;
+  picture.alt = pin.name;
+  picture.className = PIN_CLASS;
   return picture;
 }
 
 function buildMap(): DeliveryMap {
   const canvas = drawMap(
-    MAP_ELEMENT,
+    MAP_ID,
     chrome.runtime.getURL(CONFIG.mapWorker),
     CONFIG.mapStyles,
-    matchMedia("(prefers-color-scheme: dark)"),
+    matchMedia(DARK_SCREEN),
   );
   const map = new DeliveryMap(
     canvas,
-    new MapPin(canvas, pinPicture("home.svg", "Home")),
-    new MapPin(canvas, pinPicture("van.svg", "DPD van")),
+    drawPin(canvas, pinPicture(HOME_PIN)),
+    drawPin(canvas, pinPicture(VAN_PIN)),
     { padding: CONFIG.mapPaddingPx, maxZoom: CONFIG.mapMaxZoom },
   );
   // Only a move made by hand comes with the mouse or touch event behind it.
@@ -41,28 +58,46 @@ function buildMap(): DeliveryMap {
   canvas.on("resize", () => {
     map.keepInSight();
   });
-  document.querySelector("#follow")?.addEventListener("click", () => {
+  document.querySelector(FOLLOW_BUTTON)?.addEventListener("click", () => {
     map.follow();
   });
   return map;
 }
 
-function start(parcel: string): void {
-  const dpdPage = new DpdPages(CONFIG.trackingSite).addressOf(parcel);
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("a.dpd")) {
-    link.href = dpdPage;
-  }
-  const clock = new UkClock(() => Date.now(), CONFIG.locale, CONFIG.timeZone);
+function buildPanel(clock: Clock): Panel {
+  const wording = new DeliveryWording({
+    "signed-out": new SignedOutWording(),
+    "not-on-a-van": new NotOnAVanWording(),
+    "on-its-way": new OnItsWayWording(clock),
+  });
+  return new Panel(document, wording, clock);
+}
+
+function buildSource(parcel: string): DeliverySource {
   const api = new DpdApi(
     (url, options) => fetch(url, options),
     CONFIG.trackingApi,
     CONFIG.mapImageSize,
   );
+  return new DpdDelivery(api, parcel, { facts: parcelFacts, van: vanIn });
+}
+
+function start(parcel: string): void {
+  const dpdPage = new DpdPages(CONFIG.trackingSite).addressOf(parcel);
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(DPD_LINKS)) {
+    link.href = dpdPage;
+  }
+  const panel = buildPanel(
+    new FormattedClock(
+      () => Date.now(),
+      clockFormat(CONFIG.locale, CONFIG.timeZone),
+    ),
+  );
   const refresher = new Refresher(
-    new DpdDelivery(api, parcel),
-    [new Panel(document, new DeliveryWording(clock), clock), buildMap()],
-    window,
-    CONFIG.refreshEveryMs,
+    buildSource(parcel),
+    [panel, buildMap()],
+    [panel],
+    { timers: window, everyMs: CONFIG.refreshEveryMs },
   );
   // Chrome slows timers down in a tab you cannot see, so catch up on return.
   document.addEventListener("visibilitychange", () => {

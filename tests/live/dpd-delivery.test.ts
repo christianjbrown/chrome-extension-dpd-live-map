@@ -1,4 +1,6 @@
 import { DpdDelivery } from "../../src/live/dpd-delivery";
+import { parcelFacts } from "../../src/live/parcel-facts";
+import { vanIn } from "../../src/live/van-position";
 import { HOME, MAP_IMAGE, ON_ITS_WAY, PARCEL, parcelAnswer } from "../fakes";
 
 function delivery(answer: unknown) {
@@ -9,7 +11,10 @@ function delivery(answer: unknown) {
     }),
     mapImageAddress: vi.fn().mockResolvedValue(MAP_IMAGE),
   };
-  return { api, source: new DpdDelivery(api, PARCEL) };
+  return {
+    api,
+    source: new DpdDelivery(api, PARCEL, { facts: parcelFacts, van: vanIn }),
+  };
 }
 
 describe("DpdDelivery", () => {
