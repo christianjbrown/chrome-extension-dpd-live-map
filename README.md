@@ -77,7 +77,7 @@ How it fits together, all in `src`:
   - **`dpd-api.ts`**, **`parcel-facts.ts`** and **`dpd-delivery.ts`** ask DPD and turn its answers into one delivery.
   - **`refresher.ts`** does that again and again, and tells the panel and the map.
   - **`wording.ts`** picks the words and **`panel.ts`** puts them on the page.
-  - **`delivery-map.ts`** places the pins, and **`map-library.ts`** is the only file that knows about MapLibre.
+  - **`delivery-map.ts`** places the pins, and **`map-library.ts`** is the only file that knows about MapLibre. **`style-repair.ts`** tidies a map style that would otherwise fill the console with warnings.
 
 ## Licence 📄
 

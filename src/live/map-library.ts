@@ -6,6 +6,10 @@ import {
   setWorkerUrl,
 } from "maplibre-gl";
 import type { Pin } from "./delivery-map";
+import { repairedStyle } from "./style-repair";
+
+// Stands in for the few icons the styles name but do not come with.
+const NOTHING = { width: 1, height: 1, data: new Uint8Array([0, 0, 0, 0]) };
 
 export interface MapStyles {
   light: string;
@@ -21,12 +25,18 @@ export function drawMap(
   darkScreen: MediaQueryList,
 ): LibreMap {
   setWorkerUrl(workerAddress);
-  const style = (): string => (darkScreen.matches ? styles.dark : styles.light);
-  const map = new LibreMap({ container, style: style() });
-  map.addControl(new NavigationControl({ showCompass: false }));
-  darkScreen.addEventListener("change", () => {
-    map.setStyle(style());
+  const map = new LibreMap({ container });
+  const applyStyle = (): void => {
+    map.setStyle(darkScreen.matches ? styles.dark : styles.light, {
+      transformStyle: (_previous, style) => repairedStyle(style),
+    });
+  };
+  map.setMissingStyleImageResolver((name) => {
+    if (!map.hasImage(name)) map.addImage(name, NOTHING);
   });
+  applyStyle();
+  map.addControl(new NavigationControl({ showCompass: false }));
+  darkScreen.addEventListener("change", applyStyle);
   return map;
 }
 
