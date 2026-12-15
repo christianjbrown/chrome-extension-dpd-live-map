@@ -44,6 +44,29 @@ dd {
   overflow: auto;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+#sender-logo {
+  align-self: start;
+  max-width: 8.5rem;
+  max-height: 5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  /* Logos are drawn for a white page. */
+  background: #ffffff;
+}
+
+/* Until it knows where to look, the map would show the whole world. */
+#map:not([data-framed]) .maplibregl-canvas-container {
+  visibility: hidden;
+}
+
 .label,
 .detail,
 dt,

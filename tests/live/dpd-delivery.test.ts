@@ -1,7 +1,14 @@
 import { DpdDelivery } from "../../src/live/dpd-delivery";
 import { parcelFacts } from "../../src/live/parcel-facts";
 import { vanIn } from "../../src/live/van-position";
-import { HOME, MAP_IMAGE, ON_ITS_WAY, PARCEL, parcelAnswer } from "../fakes";
+import {
+  HOME,
+  LOGO,
+  MAP_IMAGE,
+  ON_ITS_WAY,
+  PARCEL,
+  parcelAnswer,
+} from "../fakes";
 
 function delivery(answer: unknown) {
   const api = {
@@ -55,6 +62,14 @@ describe("DpdDelivery", () => {
     });
   });
 
+  it("only takes a logo from a secure site", async () => {
+    for (const customerImageLogo of ["javascript:alert(1)", null]) {
+      const { source } = delivery(parcelAnswer({ customerImageLogo }));
+
+      expect(await source.current()).toMatchObject({ senderLogo: undefined });
+    }
+  });
+
   it("passes on DPD's sentence when there is no van", async () => {
     const { api, source } = delivery(
       parcelAnswer({ outForDeliveryDetails: { mapAvailable: false } }),
@@ -63,6 +78,7 @@ describe("DpdDelivery", () => {
     expect(await source.current()).toEqual({
       kind: "not-on-a-van",
       sender: "Example Books",
+      senderLogo: LOGO,
       status: "Your parcel is out for delivery",
       home: HOME,
     });

@@ -9,6 +9,7 @@ DPD knows exactly where your parcel is. It then shows you a tiny picture of a ma
 - **A real map.** Drag it, zoom it, find out which street the van is actually on. 🗺️
 - **The time, nice and big.** "Arriving around 14:31", plus how long that is from now.
 - **Stops left.** "18 stops before you", counting down to "You're next". Put the kettle on.
+- **Who it's from,** logo and all. 📦
 - **It keeps itself fresh.** Every 30 seconds or so, and the moment you come back to the tab.
 - **The time is in the tab title.** So you can get on with your day and glance up.
 - **Light and dark,** following your screen. 🌙
@@ -54,7 +55,7 @@ To update, run `git pull`, `npm ci` and `npm run build`, then hit the reload arr
 
 ## No tracking 🔒
 
-(Apart from the parcel.) No analytics, no ads, no accounts. It talks to DPD, to Mapbox because that's who draws DPD's map picture, and to [OpenFreeMap](https://openfreemap.org) for the map itself, which sees the area you're looking at and nothing about the parcel.
+(Apart from the parcel.) No analytics, no ads, no accounts. It talks to DPD, to Mapbox because that's who draws DPD's map picture, and to [OpenFreeMap](https://openfreemap.org) for the map itself, which sees the area you're looking at and nothing about the parcel. The sender's logo comes from wherever DPD keeps it.
 
 ## Development 🛠️
 

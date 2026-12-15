@@ -1,5 +1,5 @@
 import type { OnItsWay } from "../../src/live/delivery";
-import { HOME, ON_ITS_WAY, wordingWith } from "../fakes";
+import { HOME, LOGO, ON_ITS_WAY, wordingWith } from "../fakes";
 
 const wording = wordingWith({ timeIn: () => "14:31" });
 const words = (change: Partial<OnItsWay> = {}) =>
@@ -19,6 +19,7 @@ describe("DeliveryWording", () => {
         { name: "Driver", value: "Sam Example" },
         { name: "From", value: "Example Books" },
       ],
+      logo: LOGO,
       needsSignIn: false,
     });
   });
@@ -30,6 +31,7 @@ describe("DeliveryWording", () => {
         slot: undefined,
         driver: undefined,
         sender: undefined,
+        senderLogo: undefined,
         stopsDone: undefined,
         van: undefined,
       }),
@@ -68,11 +70,13 @@ describe("DeliveryWording", () => {
     const parcel = {
       kind: "not-on-a-van",
       sender: "Example Books",
+      senderLogo: LOGO,
       home: HOME,
     } as const;
 
     expect(wording.of({ ...parcel, status: "Delivered" })).toMatchObject({
       headline: "Delivered",
+      logo: LOGO,
       facts: [{ name: "From", value: "Example Books" }],
     });
     expect(wording.of({ ...parcel, status: undefined }).headline).toBe(

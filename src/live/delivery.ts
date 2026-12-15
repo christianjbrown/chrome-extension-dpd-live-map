@@ -13,6 +13,7 @@ export interface Slot {
 export interface OnItsWay {
   kind: "on-its-way";
   sender: string | undefined;
+  senderLogo: string | undefined;
   driver: string | undefined;
   slot: Slot | undefined;
   minutesAway: number | undefined;
@@ -27,6 +28,7 @@ export interface OnItsWay {
 export interface NotOnAVan {
   kind: "not-on-a-van";
   sender: string | undefined;
+  senderLogo: string | undefined;
   status: string | undefined;
   home: Place | undefined;
 }

@@ -94,6 +94,7 @@ describe("live page", () => {
       [0.0015, 51.4869],
       [-0.0105, 51.479],
     ]);
+    expect(document.querySelector("#map[data-framed]")).not.toBeNull();
     expect(library.setWorkerUrl).toHaveBeenCalledWith(
       `${location.origin}/${CONFIG.mapWorker}`,
     );
@@ -159,6 +160,7 @@ describe("live page", () => {
   it("does nothing without a parcel in its address", async () => {
     const fetch = await open("");
 
+    expect(document.querySelector("#map[data-framed]")).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
 });

@@ -8,6 +8,8 @@ type Point = [longitude: number, latitude: number];
 export interface FitOptions {
   padding: number;
   maxZoom: number;
+  // Whether the map glides to its new view or is simply there.
+  animate: boolean;
 }
 
 export interface MapCanvas {

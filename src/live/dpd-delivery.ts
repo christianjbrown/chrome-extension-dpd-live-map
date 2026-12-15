@@ -22,8 +22,8 @@ export class DpdDelivery implements DeliverySource {
     const facts = this.read.facts(await this.api.parcel(this.parcel));
     if (!facts.signedIn) return { kind: "signed-out" };
     if (facts.onAVan) return this.onItsWay(facts);
-    const { sender, status, home } = facts;
-    return { kind: "not-on-a-van", sender, status, home };
+    const { sender, senderLogo, status, home } = facts;
+    return { kind: "not-on-a-van", sender, senderLogo, status, home };
   }
 
   private async onItsWay(facts: ParcelFacts): Promise<OnItsWay> {
@@ -31,10 +31,11 @@ export class DpdDelivery implements DeliverySource {
       facts.route === undefined ? undefined : this.api.route(facts.route),
       this.api.mapImageAddress(this.parcel),
     ]);
-    const { sender, slot, minutesAway, stopNumber, home } = facts;
+    const { sender, senderLogo, slot, minutesAway, stopNumber, home } = facts;
     return {
       kind: "on-its-way",
       sender,
+      senderLogo,
       driver: textAt(round, "data", "driverDisplayName"),
       slot,
       minutesAway,

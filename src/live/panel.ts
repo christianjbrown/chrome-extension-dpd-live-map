@@ -12,6 +12,7 @@ const PART = {
   stops: "stops",
   progress: "progress",
   facts: "facts",
+  logo: "sender-logo",
   signIn: "sign-in",
   updated: "updated",
 } as const;
@@ -36,6 +37,7 @@ export class Panel implements DeliveryView, OutageView {
     this.write(PART.stops, words.stops);
     this.drawProgress(words);
     this.listFacts(words);
+    this.drawLogo(words.logo);
     this.part(PART.signIn).hidden = !words.needsSignIn;
     this.lastSeen = this.clock.timeIn(0);
     this.write(PART.updated, `Updated at ${this.lastSeen}`);
@@ -65,6 +67,23 @@ export class Panel implements DeliveryView, OutageView {
         this.element("dd", value),
       ]),
     );
+  }
+
+  // The picture is only touched when it changes, so it never flickers, and it
+  // stays hidden until it has loaded in case it never does.
+  private drawLogo(address: string | undefined): void {
+    const logo = this.part(PART.logo) as HTMLImageElement;
+    if (address === undefined) {
+      logo.hidden = true;
+      logo.removeAttribute("src");
+      return;
+    }
+    if (logo.src === address) return;
+    logo.hidden = true;
+    logo.onload = () => {
+      logo.hidden = false;
+    };
+    logo.src = address;
   }
 
   private element(tag: "dt" | "dd", text: string): HTMLElement {

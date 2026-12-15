@@ -1,7 +1,7 @@
 import { DeliveryMap } from "../../src/live/delivery-map";
 import { HOME, ON_ITS_WAY } from "../fakes";
 
-const FIT = { padding: 10, maxZoom: 16 };
+const FIT = { padding: 10, maxZoom: 16, animate: false };
 
 function drawn() {
   const canvas = { fitBounds: vi.fn() };
@@ -49,6 +49,7 @@ describe("DeliveryMap", () => {
     map.show({
       kind: "not-on-a-van",
       sender: undefined,
+      senderLogo: undefined,
       status: undefined,
       home: HOME,
     });

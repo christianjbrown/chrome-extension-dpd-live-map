@@ -8,6 +8,7 @@ export interface ParcelFacts {
   onAVan: boolean;
   status: string | undefined;
   sender: string | undefined;
+  senderLogo: string | undefined;
   home: Place | undefined;
   route: string | undefined;
   slot: Slot | undefined;
@@ -17,6 +18,7 @@ export interface ParcelFacts {
 
 // DPD writes a moment as 2030-01-31 14:05:00, in UK time.
 const CLOCK_TIME = / (\d{2}:\d{2})/;
+const SECURE = "https://";
 
 function clockTime(moment: string | undefined): string | undefined {
   return CLOCK_TIME.exec(moment ?? "")?.[1];
@@ -36,6 +38,12 @@ function homeOf(details: unknown): Place | undefined {
   return { longitude, latitude };
 }
 
+// Only a picture from a secure site, whatever DPD sends.
+function logoOf(parcel: unknown): string | undefined {
+  const address = textAt(parcel, "customerImageLogo");
+  return address?.startsWith(SECURE) ? address : undefined;
+}
+
 export function parcelFacts(answer: unknown): ParcelFacts {
   const parcel = valueAt(answer, "data");
   const details = valueAt(parcel, "deliveryDetails");
@@ -45,6 +53,7 @@ export function parcelFacts(answer: unknown): ParcelFacts {
     onAVan: valueAt(parcel, "outForDeliveryDetails", "mapAvailable") === true,
     status: textAt(parcel, "trackingStatusCurrent"),
     sender: textAt(parcel, "shipperDetails", "customerDisplayName"),
+    senderLogo: logoOf(parcel),
     home: homeOf(details),
     route: textAt(parcel, "deliveryDepot", "route", "routeCode"),
     slot: slotOf(stop),
