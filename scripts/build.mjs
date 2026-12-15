@@ -30,3 +30,5 @@ await cp(
   `${outdir}/maplibre-worker.js`,
 );
 await cp(`${mapLibrary}/maplibre-gl.css`, `${outdir}/maplibre-gl.css`);
+// Its licence has to travel with it.
+await cp(`${mapLibrary}/../LICENSE.txt`, `${outdir}/maplibre-license.txt`);

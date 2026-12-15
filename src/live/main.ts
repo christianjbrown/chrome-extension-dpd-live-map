@@ -1,4 +1,5 @@
 // The live map page: builds every part and starts looking at the delivery.
+import type { Map as LibreMap } from "maplibre-gl";
 import { CONFIG } from "../config";
 import { DpdPages, LivePages } from "../parcel-pages";
 import { clockFormat, FormattedClock } from "./clock";
@@ -8,10 +9,18 @@ import { DeliveryMap } from "./delivery-map";
 import type { MapCanvas } from "./delivery-map";
 import { DpdApi } from "./dpd-api";
 import { DpdDelivery } from "./dpd-delivery";
+import { KeyedLine } from "./line-key";
+import { GuessView, TrailView } from "./line-views";
+import type { Line } from "./line-views";
 import { drawMap, drawPin } from "./map-library";
+import { MapLine } from "./map-line";
+import type { LineLook } from "./map-line";
 import { Panel } from "./panel";
 import { parcelFacts } from "./parcel-facts";
 import { Refresher } from "./refresher";
+import type { DeliveryView } from "./refresher";
+import { QuickestDrive } from "./route-guess";
+import { StoredTrail } from "./trail";
 import { vanIn } from "./van-position";
 import {
   DeliveryWording,
@@ -28,6 +37,15 @@ const DPD_LINKS = "a.dpd";
 const PIN_CLASS = "pin";
 const HOME_PIN = { file: "home.svg", name: "Home" };
 const VAN_PIN = { file: "van.svg", name: "DPD van" };
+
+// The lines, named after the parts of live.html that explain them.
+const TRAIL_ID = "trail";
+const GUESS_ID = "guess";
+const TRAIL_WIDTH_PX = 5;
+const GUESS_WIDTH_PX = 5;
+// No line and then a space: with round ends, that is a dot.
+const DOT_SPACING = 2;
+const DOTS: [number, number] = [0, DOT_SPACING];
 
 const DARK_SCREEN = "(prefers-color-scheme: dark)";
 const VISIBLE: DocumentVisibilityState = "visible";
@@ -50,13 +68,44 @@ function shownOnceFramed(canvas: MapCanvas): MapCanvas {
   };
 }
 
-function buildMap(): DeliveryMap {
-  const canvas = drawMap(
-    MAP_ID,
-    chrome.runtime.getURL(CONFIG.mapWorker),
-    CONFIG.mapStyles,
-    matchMedia(DARK_SCREEN),
+// A line and its key share a colour, which live.css picks.
+function buildLine(
+  canvas: LibreMap,
+  id: string,
+  look: Omit<LineLook, "colour">,
+): Line {
+  const key = document.getElementById(id);
+  if (key === null) throw new Error(`The page has no #${id}`);
+  const colour = (): string => getComputedStyle(key).borderLeftColor;
+  return new KeyedLine(new MapLine(canvas, id, { ...look, colour }), key);
+}
+
+function buildLines(canvas: LibreMap, parcel: string): DeliveryView[] {
+  const guess = new GuessView(
+    new QuickestDrive(
+      (url, options) => fetch(url, options),
+      CONFIG.routeService,
+      CONFIG.routeHomeDecimals,
+    ),
+    buildLine(canvas, GUESS_ID, {
+      widthPx: GUESS_WIDTH_PX,
+      dashes: DOTS,
+      credit: CONFIG.routeCredit,
+    }),
   );
+  const trail = new TrailView(
+    new StoredTrail(
+      chrome.storage.session,
+      parcel,
+      () => Date.now(),
+      CONFIG.trailLongestGapMs,
+    ),
+    buildLine(canvas, TRAIL_ID, { widthPx: TRAIL_WIDTH_PX }),
+  );
+  return [guess, trail];
+}
+
+function buildMap(canvas: LibreMap): DeliveryMap {
   const map = new DeliveryMap(
     shownOnceFramed(canvas),
     drawPin(canvas, pinPicture(HOME_PIN)),
@@ -103,6 +152,12 @@ function start(parcel: string): void {
   for (const link of document.querySelectorAll<HTMLAnchorElement>(DPD_LINKS)) {
     link.href = dpdPage;
   }
+  const canvas = drawMap(
+    MAP_ID,
+    chrome.runtime.getURL(CONFIG.mapWorker),
+    CONFIG.mapStyles,
+    matchMedia(DARK_SCREEN),
+  );
   const panel = buildPanel(
     new FormattedClock(
       () => Date.now(),
@@ -111,7 +166,7 @@ function start(parcel: string): void {
   );
   const refresher = new Refresher(
     buildSource(parcel),
-    [panel, buildMap()],
+    [panel, buildMap(canvas), ...buildLines(canvas, parcel)],
     [panel],
     { timers: window, everyMs: CONFIG.refreshEveryMs },
   );

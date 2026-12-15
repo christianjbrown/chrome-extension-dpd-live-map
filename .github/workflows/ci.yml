@@ -26,7 +26,9 @@ permissions:
 jobs:
   gates:
     name: Gates
-    runs-on: ${{ inputs.hosted && 'ubuntu-latest' || fromJSON('["self-hosted","macOS","chrome-extension-dpd-live-map"]') }}
+    # On GitHub's servers once the repository is public, where they are free and where a
+    # pull request from a stranger must never run on somebody's own machine.
+    runs-on: ${{ (inputs.hosted && 'ubuntu-latest') || (!github.event.repository.private && 'ubuntu-latest') || fromJSON('["self-hosted","macOS","chrome-extension-dpd-live-map"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
