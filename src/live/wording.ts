@@ -22,6 +22,8 @@ export interface Words {
   stops?: string | undefined;
   progress?: Progress | undefined;
   facts: Fact[];
+  // Where the sender's logo is.
+  logo?: string | undefined;
   needsSignIn: boolean;
 }
 
@@ -88,6 +90,7 @@ export class NotOnAVanWording implements Wording<NotOnAVan> {
       tab: TAB_NAME,
       headline: delivery.status ?? "Not on a van right now",
       facts: factsOf({ From: delivery.sender }),
+      logo: delivery.senderLogo,
       needsSignIn: false,
     };
   }
@@ -114,6 +117,7 @@ export class OnItsWayWording implements Wording<OnItsWay> {
         From: sender,
         Van: van === undefined ? "DPD isn't sharing it right now" : undefined,
       }),
+      logo: delivery.senderLogo,
       needsSignIn: false,
     };
   }

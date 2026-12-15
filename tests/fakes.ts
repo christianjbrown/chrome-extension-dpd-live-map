@@ -18,9 +18,12 @@ export const MAP_IMAGE =
   `url-${encodeURIComponent("https://api.example/map/markers/driver?size=120")}(-0.0105,51.479)` +
   "/auto/600x400?access_token=made-up";
 
+export const LOGO = "https://logos.example/example-books.png";
+
 export const ON_ITS_WAY: OnItsWay = {
   kind: "on-its-way",
   sender: "Example Books",
+  senderLogo: LOGO,
   driver: "Sam Example",
   slot: { from: "14:00", to: "15:00" },
   minutesAway: 96,
@@ -36,6 +39,7 @@ export function parcelAnswer(
   return {
     data: {
       trackingStatusCurrent: "Your parcel is out for delivery",
+      customerImageLogo: LOGO,
       shipperDetails: { customerDisplayName: "Example Books" },
       deliveryDetails: { address: { addressPoint: HOME } },
       outForDeliveryDetails: { mapAvailable: true },

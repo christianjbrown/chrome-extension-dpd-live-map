@@ -1,6 +1,6 @@
 import { Panel } from "../../src/live/panel";
 import PAGE from "../../static/live/live.html?raw";
-import { ON_ITS_WAY, wordingWith } from "../fakes";
+import { LOGO, ON_ITS_WAY, wordingWith } from "../fakes";
 
 function panel(html = PAGE) {
   const page = new DOMParser().parseFromString(html, "text/html");
@@ -42,6 +42,23 @@ describe("Panel", () => {
     expect(part("progress").hidden).toBe(true);
     expect(part("facts").children).toHaveLength(0);
     expect(part("sign-in").hidden).toBe(false);
+  });
+
+  it("shows the sender's logo once it has loaded, and loads it once", () => {
+    const { part, panel: shown } = panel();
+    const logo = part("sender-logo") as HTMLImageElement;
+
+    shown.show(ON_ITS_WAY);
+    expect(logo.src).toBe(LOGO);
+    expect(logo.hidden).toBe(true);
+
+    logo.dispatchEvent(new Event("load"));
+    shown.show(ON_ITS_WAY);
+    expect(logo.hidden).toBe(false);
+
+    shown.show({ ...ON_ITS_WAY, senderLogo: undefined });
+    expect(logo.hidden).toBe(true);
+    expect(logo.hasAttribute("src")).toBe(false);
   });
 
   it("says how old the page is when DPD cannot be reached", () => {

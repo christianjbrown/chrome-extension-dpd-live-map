@@ -5,6 +5,7 @@ import { clockFormat, FormattedClock } from "./clock";
 import type { Clock } from "./clock";
 import type { DeliverySource } from "./delivery";
 import { DeliveryMap } from "./delivery-map";
+import type { MapCanvas } from "./delivery-map";
 import { DpdApi } from "./dpd-api";
 import { DpdDelivery } from "./dpd-delivery";
 import { drawMap, drawPin } from "./map-library";
@@ -21,6 +22,7 @@ import {
 
 // Names shared with static/live/live.html and live.css.
 const MAP_ID = "map";
+const FRAMED = "data-framed";
 const FOLLOW_BUTTON = "#follow";
 const DPD_LINKS = "a.dpd";
 const PIN_CLASS = "pin";
@@ -38,6 +40,16 @@ function pinPicture(pin: { file: string; name: string }): HTMLImageElement {
   return picture;
 }
 
+// live.css hides the map until it is marked as framed.
+function shownOnceFramed(canvas: MapCanvas): MapCanvas {
+  return {
+    fitBounds: (corners, options) => {
+      canvas.fitBounds(corners, options);
+      document.getElementById(MAP_ID)?.toggleAttribute(FRAMED, true);
+    },
+  };
+}
+
 function buildMap(): DeliveryMap {
   const canvas = drawMap(
     MAP_ID,
@@ -46,10 +58,14 @@ function buildMap(): DeliveryMap {
     matchMedia(DARK_SCREEN),
   );
   const map = new DeliveryMap(
-    canvas,
+    shownOnceFramed(canvas),
     drawPin(canvas, pinPicture(HOME_PIN)),
     drawPin(canvas, pinPicture(VAN_PIN)),
-    { padding: CONFIG.mapPaddingPx, maxZoom: CONFIG.mapMaxZoom },
+    {
+      padding: CONFIG.mapPaddingPx,
+      maxZoom: CONFIG.mapMaxZoom,
+      animate: false,
+    },
   );
   // Only a move made by hand comes with the mouse or touch event behind it.
   canvas.on("movestart", (move) => {
