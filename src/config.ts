@@ -19,6 +19,13 @@ export interface Config {
   // Room left around the van and home, and how close the map may go in.
   mapPaddingPx: number;
   mapMaxZoom: number;
+  // The longest wait between two sightings of the van that still joins them up.
+  trailLongestGapMs: number;
+  // Works out the quickest drive between two places, and how exactly it is told
+  // where home is: three decimals of a degree is about a hundred metres.
+  routeService: string;
+  routeHomeDecimals: number;
+  routeCredit: string;
   // DPD's times are UK times, wherever the computer is.
   timeZone: string;
   locale: string;
@@ -37,6 +44,11 @@ export const CONFIG: Config = {
   mapImageSize: "600*400",
   mapPaddingPx: 90,
   mapMaxZoom: 16,
+  trailLongestGapMs: 180_000,
+  routeService: "https://routing.openstreetmap.de/routed-car/route/v1/driving",
+  routeHomeDecimals: 3,
+  routeCredit:
+    'Route: <a href="https://routing.openstreetmap.de/about.html">FOSSGIS</a>, <a href="https://www.openstreetmap.org/fixthemap">fix the map</a>',
   timeZone: "Europe/London",
   locale: "en-GB",
 };

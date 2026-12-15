@@ -50,7 +50,7 @@ export default tseslint.config(
     rules: {
       "@typescript-eslint/no-magic-numbers": [
         "error",
-        { ignore: [0, 1], ignoreReadonlyClassProperties: true },
+        { ignore: [-1, 0, 1], ignoreReadonlyClassProperties: true },
       ],
       "sonarjs/no-duplicate-string": ["error", { threshold: 2 }],
     },

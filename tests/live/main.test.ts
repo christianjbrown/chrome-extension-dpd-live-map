@@ -2,7 +2,7 @@
 // replaced.
 import { CONFIG } from "../../src/config";
 import HTML from "../../static/live/live.html?raw";
-import { MAP_IMAGE, PARCEL, parcelAnswer } from "../fakes";
+import { HOME, MAP_IMAGE, PARCEL, parcelAnswer, VAN } from "../fakes";
 
 type Handler = (event: { originalEvent?: unknown }) => void;
 
@@ -16,6 +16,9 @@ const library = vi.hoisted(() => ({
   hasImage: vi.fn(),
   resolveImage: vi.fn<(name: string) => void>(),
   pins: [] as unknown[],
+  addSource: vi.fn(),
+  addLayer: vi.fn(),
+  setData: vi.fn(),
 }));
 
 vi.mock("maplibre-gl", () => ({
@@ -27,11 +30,22 @@ vi.mock("maplibre-gl", () => ({
     addControl = vi.fn();
     addImage = library.addImage;
     hasImage = library.hasImage;
+    addSource = library.addSource;
+    addLayer = library.addLayer;
+    getSource = (id: string) => ({
+      setData: (data: unknown) => {
+        library.setData(id, data);
+      },
+    });
     setMissingStyleImageResolver(resolver: (name: string) => void): void {
       library.resolveImage.mockImplementation(resolver);
     }
     on(name: string, handler: unknown): void {
-      library.handlers.set(name, handler);
+      const before = library.handlers.get(name) as Handler | undefined;
+      library.handlers.set(name, (event: never) => {
+        before?.(event);
+        (handler as Handler)(event);
+      });
     }
   },
   Marker: class {
@@ -44,33 +58,47 @@ vi.mock("maplibre-gl", () => ({
   },
 }));
 
+const ROUTE = {
+  routes: [{ geometry: { coordinates: [[-0.005, 51.482]] } }],
+};
+const STOPS_DONE = { data: { completedDeliveryStops: 4 } };
+
 const screen = Object.assign(new EventTarget(), { matches: false });
 
-async function open(search: string, answer: unknown = parcelAnswer()) {
+async function open(
+  search: string,
+  answer: unknown = parcelAnswer(),
+  page = HTML,
+) {
   vi.resetModules();
   library.handlers.clear();
   library.pins.length = 0;
   document.body.innerHTML = new DOMParser().parseFromString(
-    HTML,
+    page,
     "text/html",
   ).body.innerHTML;
+  const answerTo = (url: string): unknown => {
+    if (url.startsWith(CONFIG.routeService)) return ROUTE;
+    return url.includes("/routes/") ? STOPS_DONE : answer;
+  };
   const fetch = vi.fn((url: string) =>
     Promise.resolve({
       ok: true,
       url: url.includes("/map/") ? MAP_IMAGE : url,
       body: null,
-      json: () =>
-        Promise.resolve(
-          url.includes("/routes/")
-            ? { data: { completedDeliveryStops: 4 } }
-            : answer,
-        ),
+      json: () => Promise.resolve(answerTo(url)),
     }),
   );
   vi.stubGlobal("fetch", fetch);
   vi.stubGlobal("matchMedia", () => screen);
   vi.stubGlobal("chrome", {
     runtime: { getURL: (path: string) => `${location.origin}/${path}` },
+    storage: {
+      session: {
+        get: () => Promise.resolve({}),
+        set: () => Promise.resolve(),
+      },
+    },
   });
   history.replaceState(null, "", `/${CONFIG.livePage}${search}`);
   await import("../../src/live/main");
@@ -122,6 +150,60 @@ describe("live page", () => {
     expect(library.fitBounds).toHaveBeenCalledTimes(2);
   });
 
+  it("draws a dotted guess at the way, and says it is one", async () => {
+    await loaded();
+
+    await vi.waitFor(() => {
+      expect(library.setData).toHaveBeenCalledWith(
+        "guess",
+        expect.objectContaining({
+          geometry: {
+            type: "MultiLineString",
+            coordinates: [
+              [
+                [VAN.longitude, VAN.latitude],
+                [-0.005, 51.482],
+                [HOME.longitude, HOME.latitude],
+              ],
+            ],
+          },
+        }),
+      );
+    });
+    expect(
+      document.querySelector("#guess:not([hidden])")?.textContent,
+    ).toContain("Just a guess");
+  });
+
+  it("puts both lines back when the map changes its style", async () => {
+    await loaded();
+    library.addLayer.mockClear();
+
+    handler("style.load")({});
+
+    const dotted = { "line-dasharray": [0, 2] };
+    expect(library.addLayer.mock.calls).toEqual([
+      [
+        expect.objectContaining({
+          id: "guess",
+          paint: expect.objectContaining(dotted) as unknown,
+        }),
+      ],
+      [
+        expect.objectContaining({
+          id: "trail",
+          paint: expect.not.objectContaining(dotted) as unknown,
+        }),
+      ],
+    ]);
+  });
+
+  it("needs a key on the page for each line", async () => {
+    await expect(
+      open(`?parcel=${PARCEL}`, parcelAnswer(), HTML.replace('"trail"', '"t"')),
+    ).rejects.toThrow("The page has no #trail");
+  });
+
   it("takes the van off the map once it is delivered", async () => {
     await open(
       `?parcel=${PARCEL}`,
@@ -136,6 +218,7 @@ describe("live page", () => {
   it("follows the screen between light and dark", async () => {
     await loaded();
     expect(library.setStyle).toHaveBeenLastCalledWith(CONFIG.mapStyles.light, {
+      diff: false,
       transformStyle: expect.any(Function) as unknown,
     });
 
@@ -144,6 +227,7 @@ describe("live page", () => {
     screen.matches = false;
 
     expect(library.setStyle).toHaveBeenLastCalledWith(CONFIG.mapStyles.dark, {
+      diff: false,
       transformStyle: expect.any(Function) as unknown,
     });
   });

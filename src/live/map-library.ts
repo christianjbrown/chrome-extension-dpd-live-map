@@ -1,4 +1,4 @@
-// The only file that knows the map is drawn by MapLibre.
+// Sets up MapLibre, which draws the map.
 import {
   Map as LibreMap,
   Marker,
@@ -28,6 +28,8 @@ export function drawMap(
   const map = new LibreMap({ container });
   const applyStyle = (): void => {
     map.setStyle(darkScreen.matches ? styles.dark : styles.light, {
+      // A whole new style, so everything drawn on the map hears about it.
+      diff: false,
       transformStyle: (_previous, style) => repairedStyle(style),
     });
   };
