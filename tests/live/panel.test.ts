@@ -1,6 +1,6 @@
 import { Panel } from "../../src/live/panel";
 import PAGE from "../../static/live/live.html?raw";
-import { LOGO, ON_ITS_WAY, wordingWith } from "../fakes";
+import { LOGO, ON_ITS_WAY, PHOTO, wordingWith } from "../fakes";
 
 function panel(html = PAGE) {
   const page = new DOMParser().parseFromString(html, "text/html");
@@ -59,6 +59,39 @@ describe("Panel", () => {
     shown.show({ ...ON_ITS_WAY, senderLogo: undefined });
     expect(logo.hidden).toBe(true);
     expect(logo.hasAttribute("src")).toBe(false);
+  });
+
+  it("shows a delivered parcel's photos once loaded, and draws them once", () => {
+    const { part, panel: shown } = panel();
+    const delivered = {
+      kind: "not-on-a-van",
+      sender: undefined,
+      senderLogo: undefined,
+      status: "Delivered",
+      home: undefined,
+      photos: [PHOTO],
+    } as const;
+
+    shown.show(delivered);
+    const item = part("photos").firstElementChild as HTMLElement;
+    const link = item.querySelector("a")!;
+    const picture = item.querySelector("img")!;
+    expect(part("photos").hidden).toBe(false);
+    expect(item.hidden).toBe(true);
+    expect(link).toMatchObject({ href: PHOTO.address, target: "_blank" });
+    expect(picture).toMatchObject({
+      src: PHOTO.address,
+      alt: "Photo of the delivery: Front door",
+    });
+
+    picture.dispatchEvent(new Event("load"));
+    shown.show(delivered);
+    expect(part("photos").firstElementChild).toBe(item);
+    expect(item.hidden).toBe(false);
+
+    shown.show({ ...delivered, photos: [] });
+    expect(part("photos").hidden).toBe(true);
+    expect(part("photos").children).toHaveLength(0);
   });
 
   it("says how old the page is when DPD cannot be reached", () => {

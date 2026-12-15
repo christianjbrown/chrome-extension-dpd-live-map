@@ -47,6 +47,14 @@ describe("DpdApi", () => {
     );
   });
 
+  it("knows where a photo of the parcel lives", () => {
+    const { api: dpd } = api({});
+
+    expect(dpd.photoAddress(PARCEL, { key: "1*2 3", type: "S5" })).toBe(
+      `https://api.example/parcels/${PARCEL}/images/1*2%203?imageType=S5`,
+    );
+  });
+
   it("gives no address when there is no map", async () => {
     const { api: dpd } = api({ ok: false, body: null });
 

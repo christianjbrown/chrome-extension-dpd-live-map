@@ -4,7 +4,7 @@ Christian's Live Map for DPD has no accounts, no analytics, no ads and no server
 
 ## What it reads
 
-When you open a parcel on DPD's UK tracking site, it asks DPD about that parcel, using the sign-in Chrome already has for DPD. From the answer it uses the arrival time, the stops left, the driver's first name if DPD gives one, the sender and their logo, where the parcel is going and where the van is. It never sees your postcode being typed or your DPD sign-in details.
+When you open a parcel on DPD's UK tracking site, it asks DPD about that parcel, using the sign-in Chrome already has for DPD. From the answer it uses the arrival time, the stops left, the driver's first name if DPD gives one, the sender and their logo, where the parcel is going, where the van is and, once it is delivered, the driver's photo of where it was left. It never sees your postcode being typed or your DPD sign-in details.
 
 ## Who it talks to
 

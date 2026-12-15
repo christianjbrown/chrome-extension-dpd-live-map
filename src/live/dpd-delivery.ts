@@ -23,7 +23,11 @@ export class DpdDelivery implements DeliverySource {
     if (!facts.signedIn) return { kind: "signed-out" };
     if (facts.onAVan) return this.onItsWay(facts);
     const { sender, senderLogo, status, home } = facts;
-    return { kind: "not-on-a-van", sender, senderLogo, status, home };
+    const photos = facts.photos.map((photo) => ({
+      address: this.api.photoAddress(this.parcel, photo),
+      caption: photo.caption,
+    }));
+    return { kind: "not-on-a-van", sender, senderLogo, status, home, photos };
   }
 
   private async onItsWay(facts: ParcelFacts): Promise<OnItsWay> {

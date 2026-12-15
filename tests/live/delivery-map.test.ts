@@ -52,6 +52,7 @@ describe("DeliveryMap", () => {
       senderLogo: undefined,
       status: undefined,
       home: HOME,
+      photos: [],
     });
 
     expect(van.remove).toHaveBeenCalled();

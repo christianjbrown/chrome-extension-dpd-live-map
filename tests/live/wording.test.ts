@@ -1,5 +1,5 @@
 import type { OnItsWay } from "../../src/live/delivery";
-import { HOME, LOGO, ON_ITS_WAY, wordingWith } from "../fakes";
+import { HOME, LOGO, ON_ITS_WAY, PHOTO, wordingWith } from "../fakes";
 
 const wording = wordingWith({ timeIn: () => "14:31" });
 const words = (change: Partial<OnItsWay> = {}) =>
@@ -72,12 +72,20 @@ describe("DeliveryWording", () => {
       sender: "Example Books",
       senderLogo: LOGO,
       home: HOME,
+      photos: [PHOTO, { ...PHOTO, caption: undefined }],
     } as const;
 
     expect(wording.of({ ...parcel, status: "Delivered" })).toMatchObject({
       headline: "Delivered",
       logo: LOGO,
       facts: [{ name: "From", value: "Example Books" }],
+      photos: [
+        {
+          address: PHOTO.address,
+          description: "Photo of the delivery: Front door",
+        },
+        { address: PHOTO.address, description: "Photo of the delivery" },
+      ],
     });
     expect(wording.of({ ...parcel, status: undefined }).headline).toBe(
       "Not on a van right now",

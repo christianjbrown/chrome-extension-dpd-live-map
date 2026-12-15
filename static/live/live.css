@@ -62,6 +62,22 @@ dd {
   background: #ffffff;
 }
 
+#photos {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* As wide as the panel, however tall that makes it: the panel scrolls. */
+#photos img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
 /* Each line on the map takes its colour from the border of its key here. */
 .key {
   display: grid;

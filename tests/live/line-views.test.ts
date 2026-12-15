@@ -11,6 +11,7 @@ const DELIVERED = {
   senderLogo: undefined,
   status: "Delivered",
   home: HOME,
+  photos: [],
 };
 
 const line = () => ({ draw: vi.fn() });
