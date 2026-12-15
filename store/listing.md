@@ -6,8 +6,6 @@ Everything the developer dashboard asks for, ready to paste. The images are in t
 
 Run `npm run package` and upload the `extension.zip` it makes. Bump `version` in `static/manifest.json` before uploading an update.
 
-The repository has to be public before submitting, because the privacy policy and support links below point at it.
-
 ## Store listing
 
 - **Name:** Christian's Live Map for DPD (read from the manifest)
