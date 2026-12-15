@@ -12,7 +12,9 @@ const library = vi.hoisted(() => ({
   setStyle: vi.fn(),
   setWorkerUrl: vi.fn(),
   removed: vi.fn(),
-  options: vi.fn(),
+  addImage: vi.fn(),
+  hasImage: vi.fn(),
+  resolveImage: vi.fn<(name: string) => void>(),
   pins: [] as unknown[],
 }));
 
@@ -23,8 +25,10 @@ vi.mock("maplibre-gl", () => ({
     fitBounds = library.fitBounds;
     setStyle = library.setStyle;
     addControl = vi.fn();
-    constructor(options: unknown) {
-      library.options(options);
+    addImage = library.addImage;
+    hasImage = library.hasImage;
+    setMissingStyleImageResolver(resolver: (name: string) => void): void {
+      library.resolveImage.mockImplementation(resolver);
     }
     on(name: string, handler: unknown): void {
       library.handlers.set(name, handler);
@@ -131,16 +135,43 @@ describe("live page", () => {
 
   it("follows the screen between light and dark", async () => {
     await loaded();
-    expect(library.options).toHaveBeenLastCalledWith({
-      container: "map",
-      style: CONFIG.mapStyles.light,
+    expect(library.setStyle).toHaveBeenLastCalledWith(CONFIG.mapStyles.light, {
+      transformStyle: expect.any(Function) as unknown,
     });
 
     screen.matches = true;
     screen.dispatchEvent(new Event("change"));
     screen.matches = false;
 
-    expect(library.setStyle).toHaveBeenCalledWith(CONFIG.mapStyles.dark);
+    expect(library.setStyle).toHaveBeenLastCalledWith(CONFIG.mapStyles.dark, {
+      transformStyle: expect.any(Function) as unknown,
+    });
+  });
+
+  it("repairs the style it is given", async () => {
+    await loaded();
+    const [, options] = library.setStyle.mock.lastCall as [
+      string,
+      { transformStyle: (before: undefined, style: object) => object },
+    ];
+    const style = { layers: [{ filter: ["<", ["get", "a"], 1] }] };
+
+    expect(options.transformStyle(undefined, style)).toEqual({
+      layers: [{ filter: ["all", ["has", "a"], ["<", ["get", "a"], 1]] }],
+    });
+  });
+
+  it("draws nothing for an icon the style does not come with", async () => {
+    await loaded();
+
+    library.hasImage.mockReturnValueOnce(false).mockReturnValueOnce(true);
+    library.resolveImage("circle-11");
+    library.resolveImage("circle-11");
+
+    expect(library.addImage).toHaveBeenCalledExactlyOnceWith(
+      "circle-11",
+      expect.objectContaining({ width: 1, height: 1 }),
+    );
   });
 
   it("catches up when you come back to the tab", async () => {
