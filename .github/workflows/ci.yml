@@ -7,12 +7,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      hosted:
-        description: Run on GitHub's own servers instead of the Mac
-        type: boolean
-        default: false
 
 # A newer push to a pull request makes the older run's answer irrelevant, so it is cancelled.
 # Pushes to main are grouped by commit, so they never cancel each other.
@@ -26,13 +20,12 @@ permissions:
 jobs:
   gates:
     name: Gates
-    # On GitHub's servers once the repository is public, where they are free and where a
-    # pull request from a stranger must never run on somebody's own machine.
-    runs-on: ${{ (inputs.hosted && 'ubuntu-latest') || (!github.event.repository.private && 'ubuntu-latest') || fromJSON('["self-hosted","macOS","chrome-extension-dpd-live-map"]') }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: npm
       - run: npm ci
       - run: npm run ci
