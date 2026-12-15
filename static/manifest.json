@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Live Map for DPD",
+  "version": "1.0.0",
+  "description": "Swaps DPD's parcel tracking page for a live map you can zoom: where the van is, how many stops are left, and when it arrives.",
+  "minimum_chrome_version": "126",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Switch between DPD's page and the live map"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "webRequest"],
+  "host_permissions": [
+    "https://track.dpd.co.uk/*",
+    "https://apis.track.dpd.co.uk/*",
+    "https://api.mapbox.com/*"
+  ]
+}

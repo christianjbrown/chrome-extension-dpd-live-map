@@ -1,0 +1,181 @@
+:root {
+  color-scheme: light dark;
+  --panel: light-dark(#ffffff, #18191b);
+  --text: light-dark(#1b1c1e, #f1f1f2);
+  --muted: light-dark(#5d6066, #a5a8ae);
+  --line: light-dark(#e2e3e6, #34363a);
+  --accent: light-dark(#c4002f, #ff5c7a);
+  --on-accent: light-dark(#ffffff, #1b1c1e);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: grid;
+  grid-template-columns: 22rem minmax(0, 1fr);
+  height: 100dvh;
+  margin: 0;
+  color: var(--text);
+  background: var(--panel);
+  font:
+    1rem/1.45 "Open Sans",
+    system-ui,
+    sans-serif;
+}
+
+p,
+h1,
+dl,
+dd {
+  margin: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 2rem 1.75rem 1.5rem;
+  overflow: auto;
+}
+
+.label,
+.detail,
+dt,
+footer {
+  color: var(--muted);
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* A clock time is the one thing worth reading from across the room. */
+.label:not([hidden]) + h1 {
+  font-size: 4.25rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.detail {
+  font-size: 1.125rem;
+}
+
+.stops {
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+progress {
+  flex: none;
+  appearance: none;
+  width: 100%;
+  height: 0.5rem;
+  margin-top: -0.75rem;
+  overflow: clip;
+  border: 0 solid;
+  border-radius: 1rem;
+  background: var(--line);
+}
+
+progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress::-webkit-progress-value {
+  border-radius: 1rem;
+  background: var(--accent);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+}
+
+.button {
+  align-self: start;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+footer {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: auto;
+  font-size: 0.875rem;
+}
+
+footer p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+footer a {
+  color: inherit;
+}
+
+footer button {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pin {
+  width: 48px;
+  height: 58px;
+}
+
+@media (width < 48rem) {
+  body {
+    grid-template: auto minmax(45dvh, 1fr) / minmax(0, 1fr);
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .panel {
+    padding: 1.25rem;
+  }
+}
+
+/* The map library's buttons and credit are white whatever the screen. */
+@media (prefers-color-scheme: dark) {
+  .maplibregl-ctrl-group,
+  .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    color: var(--text);
+    background: var(--panel);
+  }
+
+  .maplibregl-ctrl-attrib a {
+    color: var(--text);
+  }
+
+  .maplibregl-ctrl-icon,
+  .maplibregl-ctrl-attrib-button {
+    filter: invert(1);
+  }
+}
